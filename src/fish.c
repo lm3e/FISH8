@@ -16,23 +16,26 @@ https://github.com/lm3e/FISH8
 // 1 KB of ramm
 #define KB 1024
 
-void memdump(uint8_t ram[], size_t size)
+void ramdump(uint8_t ram[])
 {
-    printf("Memory map:\n");
-    for (int i = 0; i < size; i++)
+    printf("Memory dump:\n");
+
+    for (size_t i = 0; i < KB; i++)
     {
-        // something like hexdump?
-        // got it from here:
-        // https://rosettacode.org/wiki/Hex_dump#C
-        if (i % 4 == 0)
-            putchar(' ');
-
         if (i % 16 == 0)
-            putchar('\n');
+        {
+            printf("%04X: ", (unsigned int)i);
+        }
 
-        printf("%02X", ram[i]);
+        printf("%02X ", ram[i]);
+
+        if (i % 16 == 15)
+        {
+            printf("\n");
+        }
     }
-    putchar('\n');
+
+    printf("\n");
 }
 
 int main()
@@ -47,19 +50,19 @@ int main()
     uint8_t program[] = {
         OP_RESET, REG_A,
 
-        OP_SHOW,  REG_A,
-
-        OP_INC,   REG_A,
+        OP_MOVE,  REG_A, 0x10,
 
         OP_SHOW,  REG_A,
 
-        OP_MUL,   REG_A, 0x08,
+        OP_STORE, REG_A, 0x00, 0x30,
 
-        OP_SHOW,  REG_A,
+        OP_LOAD,  REG_B, 0x00, 0x30,
 
-        OP_DIV,   REG_A, 0x02,
+        OP_SHOW,  REG_B,
 
-        OP_SHOW,  REG_A,
+        OP_MOVE,  REG_X, 0x01, 0x01,
+
+        OP_SHOW,  REG_X,
 
         OP_BYE,
     };

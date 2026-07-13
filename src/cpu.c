@@ -15,7 +15,15 @@ void step(CPU *cpu, uint8_t ram[])
     {
         uint8_t reg = ram[cpu->PC++];
 
-        cpu->reg[reg] = 0;
+        // 8 or 16 bit register?
+        if (reg < 4)
+        {
+            cpu->reg[reg] = 0;
+        }
+        else
+        {
+            cpu->reg16[reg] = 0;
+        }
         break;
     }
 
@@ -24,7 +32,14 @@ void step(CPU *cpu, uint8_t ram[])
     {
         uint8_t reg = ram[cpu->PC++];
 
-        printf("%d\n", cpu->reg[reg]);
+        if (reg < 4)
+        {
+            printf("%d\n", cpu->reg[reg]);
+        }
+        else
+        {
+            printf("%x\n", cpu->reg16[reg]);
+        };
 
         break;
     }
@@ -54,9 +69,21 @@ void step(CPU *cpu, uint8_t ram[])
     case OP_MOVE:
     {
         uint8_t reg = ram[cpu->PC++];
-        uint8_t value = ram[cpu->PC++];
 
-        cpu->reg[reg] = value;
+        if (reg < 4)
+        {
+            // OP_MOVE, A, 0x01
+            uint8_t value = ram[cpu->PC++];
+            cpu->reg[reg] = value;
+        }
+        else
+        {
+            // OP_MOVE, X, 0x00, 0x01
+            uint16_t value = ram[cpu->PC++] << 8;
+            value |= ram[cpu->PC++];
+
+            cpu->reg16[reg] = value;
+        }
 
         break;
     }
@@ -97,7 +124,7 @@ void step(CPU *cpu, uint8_t ram[])
     }
 
         // subtract
-    case OP_MIN:
+    case OP_SUB:
     {
         uint8_t res = ram[cpu->PC++];
         uint8_t value = ram[cpu->PC++];
@@ -108,7 +135,7 @@ void step(CPU *cpu, uint8_t ram[])
     }
 
         // subtract for registers
-    case OP_MIN_REG:
+    case OP_SUB_REG:
     {
         uint8_t reg = ram[cpu->PC++];
         uint8_t reg2 = ram[cpu->PC++];
@@ -154,6 +181,42 @@ void step(CPU *cpu, uint8_t ram[])
         uint8_t reg2 = ram[cpu->PC++];
 
         cpu->reg[reg] /= cpu->reg[reg2];
+
+        break;
+    }
+
+    // ram
+    case OP_STORE:
+    {
+        uint8_t reg = ram[cpu->PC++];
+
+        // high endian addressing
+        // 0x00 0x01 => 0x0001
+        uint16_t addr = ram[cpu->PC++] << 8;
+        addr |= ram[cpu->PC++];
+
+        ram[addr] = cpu->reg[reg];
+
+        break;
+    }
+
+    case OP_LOAD:
+    {
+        uint8_t reg = ram[cpu->PC++];
+
+        uint16_t addr = ram[cpu->PC++] << 8;
+        addr |= ram[cpu->PC++];
+
+        cpu->reg[reg] = ram[addr];
+
+        break;
+    }
+
+    case OP_GET_PC:
+    {
+        uint8_t reg = ram[cpu->PC++];
+
+        cpu->reg16[reg] = cpu->PC;
 
         break;
     }

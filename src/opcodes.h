@@ -1,27 +1,40 @@
 #pragma once
 
+// system
+// uint8 uint16
 #define OP_RESET 0x01
 #define OP_SHOW 0x02
 
-// +- 1
+// uint8
 #define OP_INC 0x03
 #define OP_DEC 0x04
 
 // moving
-#define OP_MOVE 0x05
-#define OP_MOVE_REG 0x06
+#define OP_MOVE 0x05     // uint8 uint16
+#define OP_MOVE_REG 0x06 // uint8
 
-// math :)
+// math
+// uint8
 #define OP_ADD 0x07
 #define OP_ADD_REG 0x08
 
-#define OP_MIN 0x09
-#define OP_MIN_REG 0x0a
+#define OP_SUB 0x09
+#define OP_SUB_REG 0x0a
 
 #define OP_MUL 0x0b
 #define OP_MUL_REG 0x0c
 
 #define OP_DIV 0x0d
 #define OP_DIV_REG 0x0e
+
+// ram
+// uint8
+// addr: uint16
+#define OP_STORE 0x0f
+#define OP_LOAD 0x10
+
+// special
+// uint16
+#define OP_GET_PC 0xfe
 
 #define OP_BYE 0xff
