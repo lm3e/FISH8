@@ -10,6 +10,7 @@ typedef struct
 
     // special
     uint16_t PC;
+    bool EQ;
     bool RUNNING;
 } CPU;
 

@@ -11,7 +11,7 @@ You can write simple asm-like programs for it and add new features eaisly.
 - 6 CPU registers:
     - A,B,C,D **(8 bit)**
     - X,Y     **(16 bit)**
-- 18 CPU instructions
+- 20+ CPU instructions
 
 ### Example program:
 ```

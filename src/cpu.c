@@ -1,6 +1,8 @@
 #include "cpu.h"
 #include "opcodes.h"
 #include "stdint.h"
+#include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 
 void step(CPU *cpu, uint8_t ram[])
@@ -211,6 +213,74 @@ void step(CPU *cpu, uint8_t ram[])
 
         break;
     }
+
+    case OP_JUMP:
+    {
+        uint16_t addr = ram[cpu->PC++] << 8;
+        addr |= ram[cpu->PC++];
+
+        cpu->PC = addr;
+
+        break;
+    }
+
+    case OP_CMP:
+    {
+        uint8_t reg = ram[cpu->PC++];
+        uint8_t cmp = ram[cpu->PC++];
+
+        if (cpu->reg[reg] == cmp)
+        {
+            cpu->EQ = true;
+        }
+        else
+        {
+            cpu->EQ = false;
+        }
+
+        break;
+    }
+
+    case OP_CMP_REG:
+    {
+        uint8_t reg = ram[cpu->PC++];
+        uint8_t reg2 = ram[cpu->PC++];
+
+        if (cpu->reg[reg] == cpu->reg[reg2])
+        {
+            cpu->EQ = true;
+        }
+        else
+        {
+            cpu->EQ = false;
+        }
+
+        break;
+    }
+
+    case OP_JE:
+    {
+        uint16_t addr = ram[cpu->PC++] << 8;
+        addr |= ram[cpu->PC++];
+
+        if (cpu->EQ)
+            cpu->PC = addr;
+
+        break;
+    }
+
+    case OP_JNE:
+    {
+        uint16_t addr = ram[cpu->PC++] << 8;
+        addr |= ram[cpu->PC++];
+
+        if (!cpu->EQ)
+            cpu->PC = addr;
+
+        break;
+    }
+
+        // special
 
     case OP_GET_PC:
     {

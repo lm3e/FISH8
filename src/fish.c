@@ -47,22 +47,17 @@ int main()
     CPU cpu = {.PC = 0, .RUNNING = true};
 
     // little program
+    // counts to 16
     uint8_t program[] = {
         OP_RESET, REG_A,
 
-        OP_MOVE,  REG_A, 0x10,
+        OP_INC,   REG_A,
 
         OP_SHOW,  REG_A,
 
-        OP_STORE, REG_A, 0x00, 0x30,
+        OP_CMP,   REG_A, 0x10,
 
-        OP_LOAD,  REG_B, 0x00, 0x30,
-
-        OP_SHOW,  REG_B,
-
-        OP_MOVE,  REG_X, 0x01, 0x01,
-
-        OP_SHOW,  REG_X,
+        OP_JNE,   0x00,  0x02,
 
         OP_BYE,
     };
